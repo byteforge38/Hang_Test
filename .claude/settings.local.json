@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm dev)",
+      "WebSearch",
+      "WebFetch(domain:docs.x.ai)",
+      "Bash(npx tsc:*)",
+      "Bash(grep:*)",
+      "Bash(tree:*)",
+      "Bash(pnpm build:*)",
+      "Bash(psql:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

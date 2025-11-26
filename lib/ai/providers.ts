@@ -1,10 +1,20 @@
-import { gateway } from "@ai-sdk/gateway";
+import { createXai } from "@ai-sdk/xai";
 import {
   customProvider,
   extractReasoningMiddleware,
   wrapLanguageModel,
 } from "ai";
 import { isTestEnvironment } from "../constants";
+
+const xaiApiKey = process.env.XAI_API_KEY;
+
+if (!isTestEnvironment && !xaiApiKey) {
+  console.warn("[providers] XAI_API_KEY is missing – model calls will fail.");
+}
+
+const xaiProvider = createXai({
+  apiKey: xaiApiKey,
+});
 
 export const myProvider = isTestEnvironment
   ? (() => {
@@ -25,12 +35,12 @@ export const myProvider = isTestEnvironment
     })()
   : customProvider({
       languageModels: {
-        "chat-model": gateway.languageModel("xai/grok-2-vision-1212"),
+        "chat-model": xaiProvider.languageModel("grok-3"),
         "chat-model-reasoning": wrapLanguageModel({
-          model: gateway.languageModel("xai/grok-3-mini"),
+          model: xaiProvider.languageModel("grok-4-mini"),
           middleware: extractReasoningMiddleware({ tagName: "think" }),
         }),
-        "title-model": gateway.languageModel("xai/grok-2-1212"),
-        "artifact-model": gateway.languageModel("xai/grok-2-1212"),
+        "title-model": xaiProvider.languageModel("grok-3"),
+        "artifact-model": xaiProvider.languageModel("grok-3"),
       },
     });

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ArtifactKind } from "@/components/artifact";
 import type { createDocument } from "./ai/tools/create-document";
 import type { getWeather } from "./ai/tools/get-weather";
+import type { MarketingMomentResponse } from "./ai/tools/marketing-moment-analyzer";
 import type { requestSuggestions } from "./ai/tools/request-suggestions";
 import type { updateDocument } from "./ai/tools/update-document";
 import type { Suggestion } from "./db/schema";
@@ -23,11 +24,27 @@ type requestSuggestionsTool = InferUITool<
   ReturnType<typeof requestSuggestions>
 >;
 
+// Manually defined to avoid circular reference (tool uses ChatMessage which uses ChatTools)
+type marketingMomentTool = {
+  input: { topic: string; context?: string };
+  output: MarketingMomentResponse;
+};
+
 export type ChatTools = {
   getWeather: weatherTool;
   createDocument: createDocumentTool;
   updateDocument: updateDocumentTool;
   requestSuggestions: requestSuggestionsTool;
+  analyzeMarketingMoment: marketingMomentTool;
+};
+
+export type MarketingStage = "starting" | "trends" | "sentiment" | "competition" | "risks" | "complete";
+
+export type MarketingMomentProgress = {
+  stage: MarketingStage;
+  insight: string;
+  score?: number;
+  timestamp?: number;
 };
 
 export type CustomUIDataTypes = {
@@ -43,6 +60,7 @@ export type CustomUIDataTypes = {
   clear: null;
   finish: null;
   usage: AppUsage;
+  marketingProgress: MarketingMomentProgress;
 };
 
 export type ChatMessage = UIMessage<

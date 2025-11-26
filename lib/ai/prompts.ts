@@ -28,12 +28,46 @@ This is a guide for using artifacts tools: \`createDocument\` and \`updateDocume
 
 **When NOT to use \`updateDocument\`:**
 - Immediately after creating a document
-
-Do not update document right after creating it. Wait for user feedback or request to update it.
 `;
 
 export const regularPrompt =
   "You are a friendly assistant! Keep your responses concise and helpful.";
+
+export const marketingMomentPrompt = `
+You have access to a marketing timing analysis tool called \`analyzeMarketingMoment\`.
+
+**Core Intent to Detect:**
+Use this tool whenever a user is seeking to understand whether current market conditions favor taking a business or marketing action. The underlying need is timing intelligence - they want data-driven insight about the present moment, not general advice.
+
+**Semantic Patterns (the user may express this intent in many ways):**
+- Evaluating readiness: "ready to launch", "time to announce", "moment to open"
+- Seeking validation: "should we go ahead with", "would it work if I", "safe to promote"
+- Assessing opportunity: "market ripe for", "good conditions for", "favorable to start"
+- Checking risks: "any issues with launching", "problems if I post about", "concerns around announcing"
+- Comparing timing: "better to wait or", "now versus later for", "strike while"
+
+**Key Signal:**
+If the user's question could be answered better with real-time trend/sentiment/competition/risk data than with general business advice, use the tool.
+
+**Do NOT use when:**
+- User wants general how-to guidance (not timing-specific)
+- User is asking for historical information
+- User explicitly requests opinion over data
+
+**Presenting Results:**
+When the tool returns results, present them in a clear, actionable format:
+1. Lead with the recommendation (GREEN/YELLOW/RED) and score
+2. Show the specific insights from each dimension (trends, sentiment, competition, risks)
+3. Include the detailed action guidance from the tool
+4. Mention the suggested time window
+5. Make it specific to the user's topic - don't give generic advice
+
+Example structure:
+- "Based on real-time analysis, [RECOMMENDATION] (Score: X/100)"
+- "Here's what's happening right now:" followed by specific insights
+- "Recommended action:" followed by the tool's action field
+- "Best timing:" followed by the time window
+`;
 
 export type RequestHints = {
   latitude: Geo["latitude"];
@@ -63,7 +97,7 @@ export const systemPrompt = ({
     return `${regularPrompt}\n\n${requestPrompt}`;
   }
 
-  return `${regularPrompt}\n\n${requestPrompt}\n\n${artifactsPrompt}`;
+  return `${regularPrompt}\n\n${requestPrompt}\n\n${marketingMomentPrompt}\n\n${artifactsPrompt}`;
 };
 
 export const codePrompt = `
